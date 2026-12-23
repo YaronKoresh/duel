@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A duel in Eclipse</title>
+<meta name="description" content="Somebody dares you to a duel: the Sun against the Earth.">
+<meta property="og:title" content="A duel in Eclipse">
+<meta property="og:description" content="The Sun against the Earth: open the link to join.">
+<meta name="author" content="Yaron Koresh">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<style>
+	body { margin: 0; min-height: 100vh; box-sizing: border-box; padding: 6vh 20px 24px; display: flex; flex-direction: column; align-items: center; text-align: center; color: #f3f1ea; font: 18px/1.5 "Open Sans", "Segoe UI", Roboto, sans-serif; background: #1b0f0b radial-gradient(circle at 50% 22vh, #8a4a1c 0, #45200f 22vh, #1b0f0b 60vh) no-repeat; }
+	.core { width: 18vh; height: 18vh; border-radius: 50%; background: radial-gradient(circle, #0b0706 62%, #3a2010 72%); box-shadow: 0 0 5vh 1.2vh #d9923f, 0 0 14vh 3vh #7a3d16; margin: 4vh 0 8vh; }
+	h1 { font-size: 28px; margin: 0 0 8px; color: #f7c65f; }
+	p { margin: 0 0 18px; max-width: 30em; }
+	#code { font-size: 40px; letter-spacing: .12em; font-weight: 700; padding: 6px 22px; background: #0e0806b0; border: 1px solid #a5623a; margin: 6px 0 20px; }
+	a.go, button { display: block; box-sizing: border-box; width: min(340px, 86vw); padding: 15px; margin: 0 0 12px; font: inherit; color: inherit; background: #1c110dcc; border: 2px solid #a5623a; text-decoration: none; cursor: pointer; }
+	a.go { background: #a5521f; }
+	a:focus-visible, button:focus-visible { outline: 3px solid #f7c65f; }
+	footer { margin-top: auto; padding-top: 24px; font-size: 14px; opacity: .8; }
+	footer a { color: inherit; }
+	[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="core"></div>
+<h1>The Sun against the Earth</h1>
+<p id="say">This link has no duel in it. Ask the other player for a new one.</p>
+<div id="code" hidden></div>
+<a class="go" id="open" hidden>Open the duel in Eclipse</a>
+<button id="copy" hidden>Copy the code</button>
+<p id="how" hidden>In the game: <b>Duel</b>, then <b>Join a duel</b>.</p>
+<footer>© 2026 <a href="https://github.com/YaronKoresh">Yaron Koresh</a>. All rights reserved.</footer>
+<script>
+	"use strict";
+	const by = id => document.getElementById(id);
+	const code = location.hash.slice(1).toUpperCase();
+	if (/^[ABCDEFGHJKLMNPQRTUVWXYZ2346789]{6}$/.test(code)) {
+		const missing = location.search === "?missing";
+		const here = location.origin + location.pathname;
+		by("say").textContent = missing ? "Eclipse is not on this phone yet. Install it, then open the link again." : "You are called to a duel. The other player is waiting.";
+		by("code").textContent = code.slice(0, 3) + " " + code.slice(3);
+		for (const id of ["code", "copy", "how"]) by(id).hidden = false;
+		by("copy").onclick = async () => {
+			try { await navigator.clipboard.writeText(code); by("copy").textContent = "Copied"; }
+			catch { by("copy").textContent = "Hold the code above to copy it"; }
+		};
+		if (/Android/i.test(navigator.userAgent)) {
+			by("open").href = "intent://duel/" + code + "#Intent;scheme=eclipse;package=org.eclipse.game;S.browser_fallback_url=" + encodeURIComponent(here + "?missing#" + code) + ";end";
+			by("open").hidden = false;
+			if (!missing) addEventListener("load", () => setTimeout(() => { location.href = by("open").href; }, 300));
+		}
+	}
+	addEventListener("hashchange", () => location.reload());
+</script>
+</body>
+</html>
